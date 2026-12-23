@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CAP · Epsivia — V0.5</title>
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CAP · Epsivia — V0.6</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -723,6 +723,20 @@ dialog{max-height:85dvh;font-size:14px}
 #providers button[aria-pressed=true]{background:#123a38}
 #providers input{cursor:text}#remember{cursor:pointer!important}
 #sheet{width:396px;padding:18px}
+#app.home #demo{grid-template-rows:0 0 100%}
+.home #bar,.home #scene{visibility:hidden;pointer-events:none}
+#app.home #plan{background:#f5f6f5}
+#app.home #tools,#app.home #north{top:calc(max(9px,env(safe-area-inset-top)) + 54px)}
+#app #tools #locate:not(.tracking){background:#065fce;color:white;font-size:16px;min-height:44px;padding:0 19px}
+#app.home #tools{left:2.5%}
+#app.home #north{right:2.5%}
+#app.home #msg:empty{display:none}
+#app.home #msg{bottom:calc(34px + env(safe-area-inset-bottom))}
+#app.home #menu svg{display:none}
+#app.home #menu{font-size:14px}
+#app.home #map{background:#ebefec}
+#app.home #tools #locate:focus-visible{outline:3px solid #142d31}
+
 #tools{position:absolute;z-index:470;top:12px;left:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:85%}
 #tools button{min-height:42px;padding:0 12px;box-shadow:0 2px 9px #0003;font-size:13px}
 #tools #locate{background:#fff;color:#165ec4}
@@ -732,16 +746,16 @@ dialog{max-height:85dvh;font-size:14px}
 #stage.google #instruction{white-space:normal;line-height:1.15;padding:3px 6px}
 #msg{font-size:13px}
 </style>
-<body><div id="app">
+<body><div id="app" class="home">
 <main id="demo">
 <section id="scene"><div id="stage" hidden><div id="street" hidden></div><button id="change" hidden>Panoramax</button><div id="empty"></div><canvas id="photo" hidden></canvas><a id="credit" target="_blank" rel="noopener" hidden></a><div id="instruction" hidden></div></div></section>
 <div id="bar" role="separator" aria-label="Redimensionner les vues" tabindex="0"></div>
-<section id="plan"><div id="tools"><button id="locate">◎ GPS</button><button id="finish" hidden>Arrêter</button><button id="trash" aria-label="Supprimer le trajet" title="Supprimer le trajet" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button><button id="redo" hidden>Recalculer</button></div><div id="real" hidden><div id="map"></div><div id="north">N<br>↑</div><div id="msg" role="status">Choisir le départ</div></div></section>
+<section id="plan"><div id="tools"><button id="locate">◎ GPS</button><button id="finish" hidden>Arrêter</button><button id="trash" aria-label="Supprimer le trajet" title="Supprimer le trajet" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button><button id="redo" hidden>Recalculer</button></div><div id="real" hidden><div id="map"></div><div id="north">N<br>↑</div><div id="msg" role="status"></div></div></section>
 </main>
-<button id="menu" aria-label="Ouvrir les options de guidage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 17l6-6 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1"/></svg><span id="label">Aperçu · Démo</span></button>
+<button id="menu" aria-label="Ouvrir les options de guidage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 17l6-6 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1"/></svg><span id="label">☰ Options</span></button>
 <form id="search"><input id="q" type="search" autocomplete="off" placeholder="Rechercher une adresse" aria-label="Rechercher une adresse" enterkeyhint="search"><button aria-label="Rechercher"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button></form>
 <div id="results" hidden aria-live="polite"></div>
-<dialog id="sheet"><h3>Epsivia CAP · V0.5</h3>
+<dialog id="sheet"><h3>Epsivia CAP · V0.6</h3>
 <div id="control"><div id="providers">
 <b>Vue de rue</b>
 <div class="row"><button id="pm" aria-pressed="true">Panoramax</button><button id="google" aria-pressed="false">Street View intégré</button></div>
@@ -756,7 +770,7 @@ dialog{max-height:85dvh;font-size:14px}
 <p>Sans mémorisation, la clé disparaît au rechargement. Si Google affiche une erreur, utilise Panoramax.</p>
 </details></div><div class="row"><button id="gps">◎ GPS</button><button id="orient">↑ Boussole</button><button id="clear">Effacer</button></div><small id="note">Recherche une destination ou choisis deux points sur le plan.</small></div>
 <div class="row"><button id="pick">Départ sur la carte</button><button id="back">Aperçu Mérode</button></div>
-<p><b>Guidage à pied · Essai</b> — Active GPS et choisis une arrivée. Garde cette page visible. Le trait bleu de la boussole indique le cap du téléphone. Le vert indique le chemin restant. Les vues de rue sont des images anciennes, parfois décalées. Vérifie sur place les traversées et les accès. Le guidage ne vérifie pas l’accessibilité PMR.</p><p>Pendant le suivi, la position le long du trajet est transmise au fournisseur de vues de rue à chaque actualisation.</p><p>L’image de Mérode est une maquette. Glisse la séparation pour ajuster les deux vues. Sur la carte réelle, touche le départ puis l’arrivée. Pour remplacer un trajet, utilise Effacer.</p>
+<p><b>Guidage à pied · Essai</b> — Active GPS et choisis une arrivée. Garde cette page visible. Le trait bleu de la boussole indique le cap du téléphone. Le vert indique le chemin restant. Les vues de rue sont des images anciennes, parfois décalées. Vérifie sur place les traversées et les accès. Le guidage ne vérifie pas l’accessibilité PMR.</p><p>Pendant le suivi, la position le long du trajet est transmise au fournisseur de vues de rue à chaque actualisation.</p><p>L’aperçu de Mérode est une maquette facultative. Glisse la séparation pour ajuster les deux vues. Sur la carte réelle, touche le départ puis l’arrivée. Pour remplacer un trajet, utilise Effacer.</p>
 <details id="orientTest"><summary>Tester l’orientation</summary><span id="needle">↑</span> <b id="status"></b> <span id="angle"></span><input id="head" aria-label="Orientation simulée" type="range" min="-180" max="180" value="-53"><button id="snap">Aligner</button></details>
 <details><summary>Données et limites</summary><p>Adresses envoyées à Photon / Komoot et, en secours, à la Géoplateforme IGN. Fond OpenFreeMap. Calcul piéton OSRM / FOSSGIS à partir des deux points. Le fournisseur choisi reçoit le point ou la zone affichée. Street View intégré montre le panorama à proximité du point demandé, sans tracé superposé. L’autre bouton ouvre Google Maps séparément. Connexion requise.</p><p>Panoramax uniquement. Projection indicative au départ sur les vues 360° compatibles, orientation et hauteur approximatives. Le tracé peut être décalé. Vérifie les traversées sur place. Aucun recalcul automatique. GPS et boussole selon les autorisations du navigateur.</p></details>
 <button id="close" class="dark">Fermer</button></dialog></div>
@@ -837,7 +851,7 @@ function stop(){
 }
 function off(){clearTimeout(timer);window.removeEventListener('deviceorientation',comp);window.removeEventListener('deviceorientationabsolute',comp);angle=null;oriented=false;txt('orient','↑ Boussole');if(stick)stick.remove()}
 function draw(){
- if(!pos||angle==null)return;
+ if(!pos||angle==null||accuracy>30){if(stick)stick.remove();return}
  let a=angle*Math.PI/180,p=map.latLngToLayerPoint(pos);
  let q=map.layerPointToLatLng(p.add([46*Math.sin(a),-46*Math.cos(a)]));
  if(!stick)stick=L.polyline([],{color:'#1465ff',weight:3,interactive:false});
@@ -876,10 +890,10 @@ $('gps').onclick=()=>{
  watch=navigator.geolocation.watchPosition(r=>{
  if(watch===null)return;
  accuracy=r.coords.accuracy;fixTime=r.timestamp||Date.now();let first=!pos;pos=L.latLng(r.coords.latitude,r.coords.longitude);
- if(first)point=dot(pos,'#1465ff',map);else point.setLatLng(pos);
- if(follow&&(first||!map.getBounds().pad(-.34).contains(pos)))map.setView(pos,first?17:map.getZoom(),{animate:false});
+ if(first)point=dot(pos,'#1465ff',map);else point.setLatLng(pos);if(accuracy>30)point.remove();else if(!map.hasLayer(point))point.addTo(map);
+ if(follow&&accuracy<=30&&(first||!start||!map.getBounds().pad(-.34).contains(pos)))map.setView(pos,first||!start?17:map.getZoom(),{animate:false});
  if(!start&&accuracy<=30){begin(pos);}else if(!start)msg('GPS ± '+Math.round(accuracy)+' m · En attente');view();draw();updateNav();txt('note','GPS ± '+Math.round(r.coords.accuracy)+' m · Nord fixe'+(follow?'':' · Suivi visuel suspendu'))
- },e=>{stop();request++;group.clearLayers();start=end=null;route=[];empty('GPS indisponible. Relance le GPS ou touche le départ.');msg('GPS indisponible · Touche le départ');if(point)point.remove();if(stick)stick.remove();pos=null;view();txt('note',e.code===1?'GPS refusé. Autorise la localisation ou touche le départ.':'Position indisponible. Choisis le départ sur la carte.')},{enableHighAccuracy:true,timeout:18000,maximumAge:2000});gpsUI()
+ },e=>{stop();home(true);request++;group.clearLayers();start=end=null;route=[];empty('GPS indisponible. Relance le GPS ou touche le départ.');msg('GPS indisponible · Touche le départ');if(point)point.remove();if(stick)stick.remove();pos=null;view();txt('note',e.code===1?'GPS refusé. Autorise la localisation ou touche le départ.':'Position indisponible. Choisis le départ sur la carte.')},{enableHighAccuracy:true,timeout:18000,maximumAge:2000});gpsUI()
 };
 async function choose(e){
  if(end)return;
@@ -904,11 +918,17 @@ async function choose(e){
  view();if(watch!==null&&pos)startNav(r,line,casing);else previewRoute(r)
  }catch{if(id===request){group.removeLayer(dest);end=null;msg('Calcul indisponible. Vérifie la connexion ou retouche l’arrivée.')}}finally{clearTimeout(timeout)}
 }
+function home(on){
+ if($('app').classList.contains('home')===on)return;
+ $('app').classList.toggle('home',on);
+ if(map)map.invalidateSize({animate:false})
+}
 function switchTo(real){
+ if(!real)home(false);else if($('real').hidden)home(true);
  $('real').hidden=!real;$('stage').hidden=!real;txt('label',real?'☰ Options':'Aperçu · Démo');
  if(!real){stop();off();if(point)point.remove();pos=null;return}
  if(map){map.invalidateSize();return}
- map=L.map('map',{zoomControl:false,minZoom:2,maxZoom:19}).setView([50.8391,4.397],16);
+ map=L.map('map',{zoomControl:false,minZoom:2,maxZoom:19}).setView([46.65,2.4],5);
  L.control.zoom({position:'bottomright'}).addTo(map);group=L.featureGroup().addTo(map);
  map.attributionControl.addAttribution('<a href="https://openfreemap.org/">OpenFreeMap</a> © <a href="https://openmaptiles.org/">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · OSRM / FOSSGIS');
  const P=protomapsL;
@@ -957,7 +977,7 @@ $('search').onsubmit=async e=>{
 };
 function empty(t){clearGoogle();sceneArgs=null;serial++;picture=null;canvas.hidden=true;$('credit').hidden=true;$('empty').hidden=false;txt('empty',t);$('instruction').hidden=true}
 $('trash').onclick=e=>{e.stopPropagation();hide();wipe();msg(watch!==null?'Trajet supprimé · GPS actif':'Trajet supprimé · Choisis un départ')};
-function wipe(){$('trash').hidden=true;goal=null;marker=null;empty('Choisis un départ ou recherche une adresse.');q.value='';reset()}
+function wipe(){if(!$('real').hidden)home(true);$('trash').hidden=true;goal=null;marker=null;empty('Choisis un départ ou recherche une adresse.');q.value='';reset()}
 function assign(f,arrival){
  hide();switchTo(true);resetNav();if(!arrival&&watch!==null)oldGPS();request++;group.clearLayers();end=null;route=[];marker=null;
  q.value=f.name;$('trash').hidden=false;
@@ -965,7 +985,7 @@ function assign(f,arrival){
  else{marker=dot(f.p,'#ee4038',group);map.setView(f.p,16);msg('Départ sur la carte, par adresse ou GPS');panorama(f.p)}}
  else{start=null;map.setView(f.p,16);begin(f.p)}view()
 }
-function calculate(){$('trash').hidden=false;if(watch!==null&&pos&&accuracy<=30)start=pos;if(marker){group.removeLayer(marker);marker=null}if(goal&&start){empty('Préparation du trajet…');const id=serial;choose({latlng:goal.p}).then(()=>{if(serial===id&&!end)empty('Vérifie les points de départ et d’arrivée.')})}}
+function calculate(){home(false);$('trash').hidden=false;if(watch!==null&&pos&&accuracy<=30)start=pos;if(marker){group.removeLayer(marker);marker=null}if(goal&&start){empty('Préparation du trajet…');const id=serial;choose({latlng:goal.p}).then(()=>{if(serial===id&&!end)empty('Vérifie les points de départ et d’arrivée.')})}}
 function previewRoute(r){
  let steps=r.legs?.[0]?.steps||[],a=steps[0],m=steps[1]?.maneuver;
  let dir=m?.modifier||'',label=m?.type==='arrive'?'Arrivée':dir.includes('left')?'↰ À gauche':dir.includes('right')?'↱ À droite':'↑ Tout droit';
@@ -974,7 +994,7 @@ function previewRoute(r){
 function activateGPS(){switchTo(true);if(watch===null){
  if(start&&goal){resetNav();request++;start=end=null;route=[];group.clearLayers();marker=dot(goal.p,'#ee4038',group)}
  else if(start){group.clearLayers();start=null}
- msg('Recherche GPS…');oldGPS()}else if(pos)map.setView(pos,17)}
+ msg('Recherche GPS…');oldGPS()}else if(pos&&accuracy<=30)map.setView(pos,17)}
 const oldGPS=$('gps').onclick;
 $('gps').onclick=()=>{if(watch!==null){oldGPS();wipe();msg('Suivi arrêté')}else activateGPS()};
 $('menu').onclick=()=>sheet.showModal();$('close').onclick=()=>sheet.close();
@@ -988,6 +1008,7 @@ const rad=Math.PI/180;
 function xy(p,v){return [(v.lng-p.lng)*111320*Math.cos(p.lat*rad),(v.lat-p.lat)*111320]}
 function bearing(p,v){let [x,y]=xy(p,v);return Math.atan2(x,y)}
 async function panorama(p,points=[],instruction=''){
+ home(false);
  empty('Recherche d’une vue de rue…');let id=serial;
  sceneArgs=[p,points,instruction];externalView();
  if(useGoogle&&apiKey){showGoogle();return}
@@ -1195,6 +1216,7 @@ function updateNav(){
  }
  banner(title)
 }
+switchTo(true);
 setInterval(()=>{if(nav&&!nav.done&&Date.now()-fixTime>20000)updateNav()},5000);
 
 </script></html>
