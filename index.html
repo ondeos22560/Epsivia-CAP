@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CAP · Epsivia — V0.8</title>
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CAP · Epsivia — V0.9</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -716,6 +716,10 @@ dialog{max-height:85dvh;font-size:14px}
 #jsSetup summary{font-weight:650;cursor:pointer}
 #providers #enableJS{background:#123a38;color:white;margin-top:8px}
 #street,#dynamic{position:absolute;inset:max(62px,calc(env(safe-area-inset-top) + 52px)) 0 42px;background:#fff}
+#providerName{position:absolute;top:calc(max(9px,env(safe-area-inset-top)) + 48px);left:2.5%;z-index:430;border-radius:12px;padding:3px 9px;color:#123a38;background:#fffffff2;font-size:12px;font-weight:650;pointer-events:none}
+#stage.google #providerName{display:none}
+#empty a{font-size:13px;background:transparent;text-decoration:underline}#empty button{display:flex;margin:12px auto 0;background:#123a38;color:#fff}
+#embedTest{width:100%;height:230px;border:0;margin:6px auto}
 #street iframe{width:100%;height:100%;display:block;border:0}
 #stage.google #instruction{bottom:4px;left:8px;font-size:12px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%}
 #change{position:absolute;bottom:5px;right:5px;min-height:31px;font-size:12px;padding:0 10px}
@@ -760,32 +764,32 @@ dialog{max-height:85dvh;font-size:14px}
 </style>
 <body><div id="app" class="home">
 <main id="demo">
-<section id="scene"><div id="stage" hidden><div id="street" hidden></div><div id="dynamic" hidden></div><span id="traceStatus" hidden></span><button id="change" hidden>Panoramax</button><div id="empty"></div><div id="welcome"><h2 id="heading">Vue de rue</h2><p id="hint" role="status">Active le GPS ou indique ton départ pour afficher la rue ici.</p><div class="row"><button id="manual" class="dark">Saisir le départ</button><button id="manualMap">Sur la carte</button></div></div><canvas id="photo" hidden></canvas><a id="credit" target="_blank" rel="noopener" hidden></a><div id="instruction" hidden></div></div></section>
+<section id="scene"><div id="stage" hidden><div id="street" hidden></div><div id="dynamic" hidden></div><span id="traceStatus" hidden></span><button id="change" hidden>Panoramax</button><span id="providerName" hidden></span><div id="empty"></div><div id="welcome"><h2 id="heading">Google Street View</h2><p id="hint" role="status">Active le GPS ou indique ton départ pour afficher la rue ici.</p><div class="row"><button id="manual" class="dark">Saisir le départ</button><button id="manualMap">Sur la carte</button></div></div><canvas id="photo" hidden></canvas><a id="credit" target="_blank" rel="noopener" hidden></a><div id="instruction" hidden></div></div></section>
 <div id="bar" role="separator" aria-label="Redimensionner les vues" tabindex="0"></div>
 <section id="plan"><div id="tools"><button id="locate">◎ GPS</button><button id="finish" hidden>Arrêter</button><button id="trash" aria-label="Supprimer le trajet" title="Supprimer le trajet" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button><button id="redo" hidden>Recalculer</button></div><div id="real" hidden><div id="map"></div><div id="north">N<br>↑</div><div id="msg" role="status"></div></div></section>
 </main>
 <button id="menu" aria-label="Ouvrir les options de guidage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 17l6-6 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1"/></svg><span id="label">☰ Options</span></button>
 <form id="search"><input id="q" type="search" autocomplete="off" placeholder="Rechercher une adresse" aria-label="Rechercher une adresse" enterkeyhint="search"><button aria-label="Rechercher"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button></form>
 <div id="results" hidden aria-live="polite"></div>
-<dialog id="sheet"><h3>Epsivia CAP · V0.8</h3>
+<dialog id="sheet"><h3>Epsivia CAP · V0.9</h3>
 <div id="control"><div id="providers">
 <b>Vue de rue</b>
-<div class="row"><button id="pm" aria-pressed="true">Panoramax</button><button id="google" aria-pressed="false">Street View intégré</button></div>
+<div class="row"><button id="google" aria-pressed="true">Street View intégré</button><button id="pm" aria-pressed="false">Panoramax</button></div>
 <a id="sv" target="_blank" rel="noopener noreferrer" hidden>Ouvrir Street View sans clé ↗</a>
-<details id="jsSetup"><summary>Street View avec tracé · Essai</summary>
-<p>Maps JavaScript API · Facturation Google requise. Au-delà du quota gratuit, des frais sont possibles. Utilise une clé dédiée, limitée à ce site et à cette API. Valable pour cet onglet jusqu’au rechargement.</p>
-<p>Tracé approximatif sur les 55 prochains mètres. Une vue décalée de plus de 10 m masque le tracé. Vérifie sur place le côté de la rue et les passages piétons.</p>
-<input id="jsKey" type="password" placeholder="Clé Maps JavaScript API" autocomplete="off" aria-label="Clé Maps JavaScript API">
-<button id="enableJS">Activer pour cette session</button></details>
-<p id="feedback" role="status"></p>
-<details id="setup"><summary>Configurer Google Street View</summary>
+
+<p id="embedState" role="status"></p><p id="feedback" role="status"></p><button id="testEmbed" type="button">Tester Street View intégré</button><div id="testArea" hidden><p>Essai indépendant du GPS · Paris. Vérifie si Google affiche une image ou un message d’erreur.</p></div>
+<details id="setup"><summary>Clé Maps Embed API · Street View intégré</summary><p id="keyState" role="status"></p>
 <p>Utilise une clé réservée à Maps Embed API, limitée au site de CAP. Elle reste visible sur l’appareil qui l’utilise.</p>
 <p id="origin"></p>
 <input id="key" type="password" placeholder="Clé Maps Embed API" aria-label="Clé Maps Embed API" autocomplete="off" spellcheck="false" autocapitalize="off">
 <label><input type="checkbox" id="remember">Mémoriser sur cet appareil privé</label>
-<div class="row"><button id="apply" class="dark">Activer</button><button id="forget">Oublier la clé</button></div>
+<div class="row"><button id="apply" class="dark">Activer la clé</button><button id="forget">Oublier la clé</button></div>
 <p>Sans mémorisation, la clé disparaît au rechargement. Si Google affiche une erreur, utilise Panoramax.</p>
-</details></div><div class="row"><button id="gps">◎ GPS</button><button id="orient">↑ Boussole</button><button id="clear">Effacer</button></div><small id="note">Recherche une destination ou choisis deux points sur le plan.</small></div>
+</details><details id="jsSetup"><summary>Street View avec tracé · Essai</summary>
+<p>Maps JavaScript API · Facturation Google requise. Au-delà du quota gratuit, des frais sont possibles. Utilise une clé dédiée, limitée à ce site et à cette API. Valable pour cet onglet jusqu’au rechargement.</p>
+<p>Tracé approximatif sur les 55 prochains mètres. Une vue décalée de plus de 10 m masque le tracé. Vérifie sur place le côté de la rue et les passages piétons.</p>
+<input id="jsKey" type="password" placeholder="Clé Maps JavaScript API" autocomplete="off" aria-label="Clé Maps JavaScript API">
+<button id="enableJS">Activer pour cette session</button></details></div><div class="row"><button id="gps">◎ GPS</button><button id="orient">↑ Boussole</button><button id="clear">Effacer</button></div><small id="note">Recherche une destination ou choisis deux points sur le plan.</small></div>
 <div class="row"><button id="pick">Départ sur la carte</button><button id="back">Aperçu Mérode</button></div>
 <p><b>Guidage à pied · Essai</b> — Active GPS et choisis une arrivée. Garde cette page visible. Le trait bleu de la boussole indique le cap du téléphone. Le vert indique le chemin restant. Les vues de rue sont des images anciennes, parfois décalées. Vérifie sur place les traversées et les accès. Le guidage ne vérifie pas l’accessibilité PMR.</p><p>Pendant le suivi, la position le long du trajet est transmise au fournisseur de vues de rue à chaque actualisation.</p><p>L’aperçu de Mérode est une maquette facultative. Glisse la séparation pour ajuster les deux vues. Sur la carte réelle, touche le départ puis l’arrivée. Pour remplacer un trajet, utilise Effacer.</p>
 <details id="orientTest"><summary>Tester l’orientation</summary><span id="needle">↑</span> <b id="status"></b> <span id="angle"></span><input id="head" aria-label="Orientation simulée" type="range" min="-180" max="180" value="-53"><button id="snap">Aligner</button></details>
@@ -946,7 +950,7 @@ function approximate(center){
  if(!areaCircle)areaCircle=L.circle(pos,{radius:accuracy,weight:2,dashArray:'6 5',color:'#1965af',fillOpacity:.09,interactive:false}).addTo(map);
  else areaCircle.setLatLng(pos).setRadius(accuracy);
  if(center)map.fitBounds(areaCircle.getBounds(),{padding:[24,46],maxZoom:17,animate:false});
- if(!start){
+ if(!start&&!(goal&&sceneArgs)){
   welcome('Précision GPS · ± '+(accuracy>=1000?(accuracy/1000).toLocaleString('fr-FR',{maximumFractionDigits:1})+' km':Math.round(accuracy)+' m'),'Le cercle bleu indique la zone estimée. Le GPS reste en recherche. Tu peux choisir ton départ manuellement.');
   msg('Guidage en attente · précision requise ≤ 30 m')
  }
@@ -966,7 +970,7 @@ function home(on){
  if(map)map.invalidateSize({animate:false})
 }
 function switchTo(real){
- if(!real)home(false);else if($('real').hidden)welcome('Vue de rue','Active le GPS ou indique ton départ pour afficher la rue ici.');
+ if(!real)home(false);else if($('real').hidden)welcome(jsMode||useGoogle?'Google Street View':'Panoramax','Active le GPS ou indique ton départ pour afficher la rue ici.');
  $('real').hidden=!real;$('stage').hidden=!real;txt('label',real?'☰ Options':'Aperçu · Démo');
  if(!real){stop();off();if(point)point.remove();pos=null;return}
  if(map){map.invalidateSize();return}
@@ -1017,21 +1021,21 @@ $('search').onsubmit=async e=>{
  if(!list.length)item(ok?'Aucun résultat. Précise la commune.':'Recherche indisponible. Vérifie ta connexion.');
  list.forEach(f=>item(f.name,()=>{if(manualSearch){assign(f,false);return}show();item(f.name);item('Arriver ici',()=>assign(f,true));item('Partir d’ici',()=>assign(f,false));item('Retour aux résultats',()=>$('search').requestSubmit())}))
 };
-function empty(t){clearGoogle();sceneArgs=null;serial++;picture=null;canvas.hidden=true;$('credit').hidden=true;$('empty').hidden=false;txt('empty',t);$('instruction').hidden=true}
+function empty(t){$('providerName').hidden=true;clearGoogle();sceneArgs=null;serial++;picture=null;canvas.hidden=true;$('credit').hidden=true;$('empty').hidden=false;txt('empty',t);$('instruction').hidden=true}
 $('trash').onclick=e=>{e.stopPropagation();hide();wipe();msg(watch!==null?'Trajet supprimé · GPS actif':'Trajet supprimé · Choisis un départ')};
-function wipe(){manualSearch=false;if(!$('real').hidden)welcome('Vue de rue','Active le GPS ou indique ton départ pour afficher la rue ici.');$('trash').hidden=true;goal=null;marker=null;empty('Choisis un départ ou recherche une adresse.');q.value='';reset();if(watch!==null&&accuracy>30)approximate(false)}
+function wipe(){manualSearch=false;if(!$('real').hidden)welcome(jsMode||useGoogle?'Google Street View':'Panoramax','Active le GPS ou indique ton départ pour afficher la rue ici.');$('trash').hidden=true;goal=null;marker=null;empty('Choisis un départ ou recherche une adresse.');q.value='';reset();if(watch!==null&&accuracy>30)approximate(false)}
 function assign(f,arrival){
  manualSearch=false;hide();switchTo(true);resetNav();if(!arrival&&watch!==null)oldGPS();request++;group.clearLayers();end=null;route=[];marker=null;
  q.value=f.name;$('trash').hidden=false;
  if(arrival){goal=f;start=watch!==null?(accuracy<=30?pos:null):start;if(start){if(watch===null)dot(start,'#1569f4',group);calculate()}
- else{marker=dot(f.p,'#ee4038',group);map.setView(f.p,16);msg('Départ sur la carte, par adresse ou GPS');if(areaCircle)approximate(true);else panorama(f.p)}}
+ else{marker=dot(f.p,'#ee4038',group);map.setView(f.p,16);msg('Départ sur la carte, par adresse ou GPS');panorama(f.p,[],'Aperçu de l’arrivée')}}
  else{start=null;map.setView(f.p,16);begin(f.p)}view()
 }
-function calculate(){home(false);$('trash').hidden=false;if(watch!==null&&pos&&accuracy<=30)start=pos;if(marker){group.removeLayer(marker);marker=null}if(goal&&start){empty('Préparation du trajet…');const id=serial;choose({latlng:goal.p}).then(()=>{if(serial===id&&!end)empty('Vérifie les points de départ et d’arrivée.')})}}
+function calculate(){home(false);$('trash').hidden=false;if(watch!==null&&pos&&accuracy<=30)start=pos;if(marker){group.removeLayer(marker);marker=null}if(goal&&start){if(!sceneArgs||sceneArgs[0].distanceTo(start)>1)panorama(start);choose({latlng:goal.p})}}
 function previewRoute(r){
  let steps=r.legs?.[0]?.steps||[],a=steps[0],m=steps[1]?.maneuver;
  let dir=m?.modifier||'',label=m?.type==='arrive'?'Arrivée':dir.includes('left')?'↰ À gauche':dir.includes('right')?'↱ À droite':'↑ Tout droit';
- panorama(route[0],route,a?label+' dans '+Math.round(a.distance)+' m':'Départ')
+ panorama(start,route,a?label+' dans '+Math.round(a.distance)+' m':'Départ')
 }
 function activateGPS(){manualSearch=false;switchTo(true);if(watch===null){
  empty('');welcome('Recherche GPS…','Autorise la localisation ou choisis un départ manuel.');
@@ -1055,7 +1059,16 @@ async function panorama(p,points=[],instruction=''){
  empty('Recherche d’une vue de rue…');let id=serial;
  sceneArgs=[p,points,instruction];externalView();
  if(jsMode){dynamicScene(id,p,points,instruction);return}
- if(useGoogle&&apiKey){showGoogle();return}
+ if(useGoogle){
+  if(apiKey){showGoogle();return}
+  if(instruction)banner(instruction);
+  txt('empty','Google Street View');
+  const setup=document.createElement('button'),link=document.createElement('a');
+  setup.id='configureEmbed';setup.textContent='Configurer la clé Maps Embed';setup.onclick=()=>selectProvider(true);
+  link.href=$('sv').href;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Ouvrir sans clé ↗';
+  $('empty').append(setup,link);return
+ }
+ $('providerName').hidden=false;txt('providerName','Panoramax');
  if(instruction){$('instruction').hidden=false;txt('instruction',instruction)}
  let d=.00021,l=d/Math.max(.15,Math.cos(p.lat*rad)),bbox=[p.lng-l,p.lat-d,p.lng+l,p.lat+d].map(n=>n.toFixed(6)).join(',');
  try{
@@ -1076,7 +1089,13 @@ async function panorama(p,points=[],instruction=''){
  }catch{}
  }
  }catch{}
- if(id===serial)txt('empty','Aucune vue 360° accessible à proximité. Le plan reste disponible.')
+ if(id===serial){
+  txt('empty','Panoramax · Aucune vue 360° accessible ici.');
+  const change=document.createElement('button');
+  change.textContent=apiKey?'Afficher Google Street View':'Configurer Google Street View';
+  change.onclick=()=>selectProvider(true);
+  $('empty').append(change)
+ }
 }
 function render(){
  let {src,v,az,pts,yaw}=picture,w=canvas.width=Math.min(900,$('scene').clientWidth*2),h=canvas.height=Math.round(w*$('scene').clientHeight/$('scene').clientWidth);if(!w||!h)return;
@@ -1215,19 +1234,28 @@ $('enableJS').onclick=()=>{
 };
 new ResizeObserver(()=>{if(pano&&jsMode&&!dyn.hidden){window.google.maps.event.trigger(pano,'resize');pathOverlay?.draw()}}).observe(dyn);
 
-let apiKey='',useGoogle=false,sceneArgs=null;
+let apiKey='',useGoogle=true,sceneArgs=null;
 const storageKey='epsivia.cap.embed.v1',street=$('street');
 const trusted=location.protocol==='https:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
 $('remember').disabled=!trusted;
 txt('origin',trusted?'Site à autoriser dans Google Cloud — '+location.origin+'/*':'Ouverture locale. Pour utiliser une clé protégée, ouvre CAP en HTTPS ou sur localhost. Le lien externe fonctionne sans clé.');
-try{if(trusted){apiKey=localStorage.getItem(storageKey)||'';useGoogle=!!apiKey&&localStorage.getItem(storageKey+'.mode')==='google';$('remember').checked=!!apiKey}}catch{}
+try{if(trusted){apiKey=localStorage.getItem(storageKey)||'';$('remember').checked=!!apiKey}}catch{}
 function notice(t){txt('feedback',t)}
+function keyStatus(){
+ let saved=false;
+ try{saved=!!apiKey&&localStorage.getItem(storageKey)===apiKey}catch{}
+ txt('embedState',!apiKey?'Clé Embed absente de ce navigateur.':saved?'Clé Embed mémorisée dans ce navigateur.':'Clé Embed reçue pour cet onglet seulement.');
+ $('embedState').style.color=apiKey?'#026438':'#834210';
+}
 function syncProvider(){
+ keyStatus();
+ if(['Google Street View','Panoramax'].includes($('heading').textContent))txt('heading',jsMode||useGoogle?'Google Street View':'Panoramax');
  $('pm').setAttribute('aria-pressed',String(!useGoogle&&!jsMode));$('google').setAttribute('aria-pressed',String(useGoogle));
  $('key').placeholder=apiKey?'Clé présente · saisir pour remplacer':'Clé Maps Embed API';
  if(jsMode)return notice('Street View avec tracé · Essai actif');
  notice(useGoogle?'Google activé. Choisis une adresse ou un départ.':'Panoramax sans clé. Le lien Google apparaît après le choix d’un lieu.');
- if(sceneArgs)notice(useGoogle?'Aperçu Google du point choisi.':'Panoramax · Le lien Google ouvre le même point.');
+ if(!useGoogle)notice(apiKey?'Panoramax actif. Clé Embed présente. Touche Street View intégré pour changer.':'Panoramax actif. Aucune clé Embed enregistrée dans ce navigateur.');
+ else notice(apiKey?'Street View intégré · Clé présente sur cet appareil.':'Street View par défaut · Configure la clé Maps Embed sur cet appareil.');
 }
 function clearGoogle(){hideDynamic();street.replaceChildren();street.hidden=true;$('change').hidden=true;$('stage').classList.remove('google')}
 function getHeading(){
@@ -1260,29 +1288,46 @@ function showGoogle(){
 }
 new ResizeObserver(()=>{if(useGoogle&&sceneArgs)showGoogle()}).observe($('stage'));
 function selectProvider(google){
+ if(google&&$('key').value.trim()){$('apply').click();return}
  if(google&&(!apiKey||!trusted)){
- $('setup').open=true;notice(!trusted?'Ouvre le fichier via localhost ou HTTPS pour intégrer Google.':'Saisis ta clé sur cet appareil pour activer Google.');if(trusted)$('key').focus();return
+ if(!sheet.open)sheet.showModal();
+ $('setup').open=true;notice(!trusted?'Ouvre le fichier via localhost ou HTTPS pour intégrer Google.':'Saisis ta clé sur cet appareil pour activer Google.');if(trusted)$('key').focus();$('setup').scrollIntoView({block:'nearest'});return
  }
- jsMode=false;useGoogle=google;try{if(trusted&&localStorage.getItem(storageKey))localStorage.setItem(storageKey+'.mode',google?'google':'pm')}catch{}
+ jsMode=false;useGoogle=google;
  syncProvider();if(sceneArgs){panorama(...sceneArgs);sheet.close()}
 }
 $('pm').onclick=$('change').onclick=()=>selectProvider(false);
 $('google').onclick=()=>selectProvider(true);
 $('apply').onclick=()=>{
- if(!trusted){notice('Utilise HTTPS ou localhost. Le lien externe reste disponible.');return}
- let key=$('key').value.trim()||apiKey;
- if(!/^[a-zA-Z0-9_-]{20,128}$/.test(key)){notice('Vérifie la clé saisie.');return}
- apiKey=key;$('key').value='';
+ if(!trusted){txt('keyState','Ouvre le site en HTTPS.');return}
+ let key=$('key').value.replace(/[\s\u200B-\u200D\uFEFF]/g,'')||apiKey;
+ if(!/^[a-zA-Z0-9_-]{20,128}$/.test(key)){txt('keyState','Format incorrect. Colle uniquement la clé Maps Embed API.');return}
+ clearTest();apiKey=key;$('key').value='';$('key').blur();txt('keyState','');
  try{localStorage.removeItem(storageKey);localStorage.removeItem(storageKey+'.mode');if($('remember').checked)localStorage.setItem(storageKey,key)}catch{$('remember').checked=false}
- $('setup').open=false;selectProvider(true);
- if(!sceneArgs)notice('Clé enregistrée pour cet essai. Ferme les options et recherche une adresse.')
+ $('setup').open=false;jsMode=false;useGoogle=true;syncProvider();
+ if(sceneArgs)panorama(...sceneArgs);
+ notice('Clé prise en compte par CAP. Teste l’affichage Google ci-dessous ou ferme les options.');
+ $('embedState').scrollIntoView({block:'center'})
 };
-$('forget').onclick=()=>{
+$('key').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('apply').click()}};
+$('key').oninput=()=>txt('keyState',$('key').value.trim()?'Touche « Activer la clé » pour valider.':'');
+$('forget').onclick=()=>{clearTest();
  apiKey='';$('key').value='';$('remember').checked=false;
  let ok=true;try{if(trusted){localStorage.removeItem(storageKey);localStorage.removeItem(storageKey+'.mode')}}catch{ok=false}
- selectProvider(false);notice(ok?'Clé supprimée.':'Stockage inaccessible. Efface les données du site si nécessaire.')
+ jsMode=false;useGoogle=true;syncProvider();if(sceneArgs)panorama(...sceneArgs);notice(ok?'Clé supprimée.':'Stockage inaccessible. Efface les données du site si nécessaire.')
 };
-sheet.addEventListener('close',()=>{$('jsKey').value='';$('key').value=''});
+function clearTest(){$('embedTest')?.remove();$('testArea').hidden=true}
+$('testEmbed').onclick=()=>{
+ clearTest();
+ if($('key').value.trim()){$('apply').click();if($('key').value.trim())return}const k=apiKey;
+ if(!trusted||!k){selectProvider(true);return}
+ if(!/^[a-zA-Z0-9_-]{20,128}$/.test(k)){notice('Vérifie la clé Maps Embed API.');return}
+ const frame=document.createElement('iframe');frame.id='embedTest';frame.title='Essai Street View à Paris';
+ frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.src='https://www.google.com/maps/embed/v1/streetview?location=48.87379,2.29503&heading=180&key='+encodeURIComponent(k);
+ $('testArea').hidden=false;$('testArea').append(frame);$('testArea').scrollIntoView({block:'nearest'})
+};
+sheet.addEventListener('close',()=>{clearTest();txt('keyState','');$('jsKey').value='';$('key').value=''});
 sheet.addEventListener('toggle',()=>{if(sheet.open)syncProvider()});
 syncProvider();
 let nav=null,accuracy=Infinity,fixTime=0;
