@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CAP · Epsivia — V0.6</title>
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CAP · Epsivia — V0.7</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -711,7 +711,11 @@ dialog{max-height:85dvh;font-size:14px}
 #search input::placeholder{font-size:14px;color:#58615f}
 @media(min-width:700px){#app{width:min(100%,56.28dvh)}}
 #map a{min-height:0;display:inline;margin:0;padding:0;background:transparent;border-radius:0;font:inherit}#map .leaflet-control-attribution{line-height:1.3}#msg{bottom:29px}#search{width:58%}#search input::placeholder{font-size:13px}#menu{width:35%;font-size:12px}#plan:has(#real:not([hidden])){background-image:none}
-#street{position:absolute;inset:max(62px,calc(env(safe-area-inset-top) + 52px)) 0 42px;background:#fff}
+#traceStatus{position:absolute;top:calc(max(62px,env(safe-area-inset-top) + 52px) + 6px);left:8px;pointer-events:none;font-size:12px;font-weight:650;background:#fff;padding:5px 9px;border-radius:20px;box-shadow:0 2px 6px #0002}
+#jsKey{display:block;width:100%;font-size:16px;padding:8px;border:1px solid #999;border-radius:8px;cursor:text}
+#jsSetup summary{font-weight:650;cursor:pointer}
+#providers #enableJS{background:#123a38;color:white;margin-top:8px}
+#street,#dynamic{position:absolute;inset:max(62px,calc(env(safe-area-inset-top) + 52px)) 0 42px;background:#fff}
 #street iframe{width:100%;height:100%;display:block;border:0}
 #stage.google #instruction{bottom:4px;left:8px;font-size:12px;padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:65%}
 #change{position:absolute;bottom:5px;right:5px;min-height:31px;font-size:12px;padding:0 10px}
@@ -748,18 +752,23 @@ dialog{max-height:85dvh;font-size:14px}
 </style>
 <body><div id="app" class="home">
 <main id="demo">
-<section id="scene"><div id="stage" hidden><div id="street" hidden></div><button id="change" hidden>Panoramax</button><div id="empty"></div><canvas id="photo" hidden></canvas><a id="credit" target="_blank" rel="noopener" hidden></a><div id="instruction" hidden></div></div></section>
+<section id="scene"><div id="stage" hidden><div id="street" hidden></div><div id="dynamic" hidden></div><span id="traceStatus" hidden></span><button id="change" hidden>Panoramax</button><div id="empty"></div><canvas id="photo" hidden></canvas><a id="credit" target="_blank" rel="noopener" hidden></a><div id="instruction" hidden></div></div></section>
 <div id="bar" role="separator" aria-label="Redimensionner les vues" tabindex="0"></div>
 <section id="plan"><div id="tools"><button id="locate">◎ GPS</button><button id="finish" hidden>Arrêter</button><button id="trash" aria-label="Supprimer le trajet" title="Supprimer le trajet" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button><button id="redo" hidden>Recalculer</button></div><div id="real" hidden><div id="map"></div><div id="north">N<br>↑</div><div id="msg" role="status"></div></div></section>
 </main>
 <button id="menu" aria-label="Ouvrir les options de guidage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 17l6-6 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1"/></svg><span id="label">☰ Options</span></button>
 <form id="search"><input id="q" type="search" autocomplete="off" placeholder="Rechercher une adresse" aria-label="Rechercher une adresse" enterkeyhint="search"><button aria-label="Rechercher"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button></form>
 <div id="results" hidden aria-live="polite"></div>
-<dialog id="sheet"><h3>Epsivia CAP · V0.6</h3>
+<dialog id="sheet"><h3>Epsivia CAP · V0.7</h3>
 <div id="control"><div id="providers">
 <b>Vue de rue</b>
 <div class="row"><button id="pm" aria-pressed="true">Panoramax</button><button id="google" aria-pressed="false">Street View intégré</button></div>
 <a id="sv" target="_blank" rel="noopener noreferrer" hidden>Ouvrir Street View sans clé ↗</a>
+<details id="jsSetup"><summary>Street View avec tracé · Essai</summary>
+<p>Maps JavaScript API · Facturation Google requise. Au-delà du quota gratuit, des frais sont possibles. Utilise une clé dédiée, limitée à ce site et à cette API. Valable pour cet onglet jusqu’au rechargement.</p>
+<p>Tracé approximatif sur les 55 prochains mètres. Une vue décalée de plus de 10 m masque le tracé. Vérifie sur place le côté de la rue et les passages piétons.</p>
+<input id="jsKey" type="password" placeholder="Clé Maps JavaScript API" autocomplete="off" aria-label="Clé Maps JavaScript API">
+<button id="enableJS">Activer pour cette session</button></details>
 <p id="feedback" role="status"></p>
 <details id="setup"><summary>Configurer Google Street View</summary>
 <p>Utilise une clé réservée à Maps Embed API, limitée au site de CAP. Elle reste visible sur l’appareil qui l’utilise.</p>
@@ -1011,6 +1020,7 @@ async function panorama(p,points=[],instruction=''){
  home(false);
  empty('Recherche d’une vue de rue…');let id=serial;
  sceneArgs=[p,points,instruction];externalView();
+ if(jsMode){dynamicScene(id,p,points,instruction);return}
  if(useGoogle&&apiKey){showGoogle();return}
  if(instruction){$('instruction').hidden=false;txt('instruction',instruction)}
  let d=.00021,l=d/Math.max(.15,Math.cos(p.lat*rad)),bbox=[p.lng-l,p.lat-d,p.lng+l,p.lat+d].map(n=>n.toFixed(6)).join(',');
@@ -1058,6 +1068,119 @@ canvas.onpointermove=e=>{if(picture&&canvas.hasPointerCapture(e.pointerId)){pict
 canvas.ondblclick=()=>{picture.yaw=initial;render()};
 
 
+let jsMode=false,loader=null,pano=null,panoService=null,pathOverlay=null,broken=false;
+const dyn=$('dynamic'),tag=$('traceStatus');
+function hideDynamic(){
+ dyn.hidden=true;tag.hidden=true;
+ if(pathOverlay)pathOverlay.setMap(null);
+ if(pano)pano.setVisible(false)
+}
+function failure(t){
+ if(!jsMode||!sceneArgs)return;
+ hideDynamic();$('empty').hidden=false;txt('empty',t+' · Plan disponible');
+ $('change').hidden=false
+}
+function loadJS(key){
+ window.gm_authFailure=()=>{broken=true;failure('Clé JavaScript refusée');notice('Accès refusé. Vérifie la clé et recharge la page.')};
+ return new Promise((ok,no)=>{
+  const s=document.createElement('script'),timer=setTimeout(no,18000);
+  window.capLoaded=async()=>{try{
+   const maps=window.google.maps;
+   if(maps.importLibrary)await maps.importLibrary('streetView');
+   clearTimeout(timer);ok()
+  }catch{no()}};
+  s.onerror=()=>{clearTimeout(timer);no()};
+  s.src='https://maps.googleapis.com/maps/api/js?loading=async&language=fr&callback=capLoaded&key='+encodeURIComponent(key);
+  document.head.append(s)
+ })
+}
+function samples(pts){
+ let result=[],remaining=55;
+ for(let i=1;i<pts.length&&remaining>0;i++){
+  const a=pts[i-1],b=pts[i],len=a.distanceTo(b);
+  if(!len)continue;
+  const run=Math.min(len,remaining),steps=Math.ceil(run);
+  for(let k=0;k<=steps;k++){
+   let t=run*k/(len*steps);
+   result.push(L.latLng(a.lat+(b.lat-a.lat)*t,a.lng+(b.lng-a.lng)*t))
+  }
+  remaining-=run
+ }
+ return result
+}
+function overlayClass(G){
+ return class extends G.OverlayView{
+  onAdd(){
+   this.el=document.createElement('canvas');
+   this.el.style.cssText='position:absolute;left:0;top:0;pointer-events:none';
+   this.getPanes().overlayLayer.append(this.el)
+  }
+  onRemove(){this.el?.remove();this.el=null}
+  draw(){
+   if(!this.el||!this.getMap()||!jsMode)return;
+   const w=dyn.clientWidth,h=dyn.clientHeight,c=this.el,g=c.getContext('2d'),proj=this.getProjection();
+   c.width=w*2;c.height=h*2;c.style.width=w+'px';c.style.height=h+'px';g.scale(2,2);
+   if(!this.pts.length||!w||!h||!proj)return;
+   const center=pano.getPosition();if(!center)return;
+   const cam=L.latLng(center.lat(),center.lng()),yaw=pano.getPov().heading*rad;
+   if(cam.distanceTo(this.origin)>10){tag.textContent='Vue décalée · tracé masqué';return}
+   let prev=null,count=0;
+   for(const p of this.pts){
+    const dist=cam.distanceTo(p);
+    if(dist<2||Math.cos(bearing(cam,p)-yaw)<=0){prev=null;continue}
+    const px=proj.fromLatLngToDivPixel(new G.LatLng(p.lat,p.lng));
+    if(!px||!isFinite(px.x+px.y)||px.x<0||px.x>w||px.y<0||px.y>h){prev=null;continue}
+    if(prev&&Math.hypot(px.x-prev.x,px.y-prev.y)<w*.36){
+     g.lineCap='round';g.beginPath();g.moveTo(prev.x,prev.y);g.lineTo(px.x,px.y);
+     const width=Math.max(3,Math.min(17,85/dist));
+     g.strokeStyle='white';g.lineWidth=width+3;g.stroke();g.strokeStyle='#008947';g.lineWidth=width;g.stroke();count++
+    }
+    prev=px
+   }
+   tag.textContent=count?'Tracé indicatif':'Tracé hors champ'
+  }
+ }
+}
+async function dynamicScene(id,p,pts,instruction){
+ $('stage').classList.add('google');$('change').hidden=false;
+ banner(instruction||'Street View');
+ try{
+  await loader;
+  if(id!==serial||!jsMode)return;
+  if(broken)throw Error();
+  const G=window.google.maps;
+  panoService ||= new G.StreetViewService();
+  const {data}=await panoService.getPanorama({location:{lat:p.lat,lng:p.lng},radius:40,preference:G.StreetViewPreference.NEAREST,source:G.StreetViewSource.OUTDOOR});
+  if(id!==serial||!jsMode||broken)return;
+  if(nav&&(nav.done||nav.lastTurn===-1))pts=[];
+  const loc=data.location,cam=L.latLng(loc.latLng.lat(),loc.latLng.lng());
+  const path=samples(pts),target=path.find(t=>p.distanceTo(t)>14)||path.at(-1);
+  const pov={heading:target?(bearing(cam,target)/rad+360)%360:0,pitch:-12};
+  dyn.hidden=false;$('empty').hidden=true;
+  if(!pano){
+   pano=new G.StreetViewPanorama(dyn,{pano:loc.pano,pov,zoom:1,addressControl:false,linksControl:false,clickToGo:false,showRoadLabels:false,motionTracking:false,motionTrackingControl:false,fullscreenControl:false});
+   pathOverlay=new (overlayClass(G))();
+   for(const ev of ['pov_changed','zoom_changed','position_changed','pano_changed'])pano.addListener(ev,()=>requestAnimationFrame(()=>pathOverlay.draw()))
+  }else{pano.setPano(loc.pano);pano.setPov(pov);pano.setVisible(true);G.event.trigger(pano,'resize')}
+  tag.hidden=!path.length;
+  tag.textContent='Tracé indicatif';
+  pathOverlay.origin=p;pathOverlay.pts=path;pathOverlay.setMap(pano)
+ }catch(e){if(id===serial&&jsMode)failure(broken?'Clé refusée':!window.google?.maps?'Chargement impossible. Recharge la page':'Aucune vue accessible à proximité')}
+}
+$('enableJS').onclick=()=>{
+ if(!trusted)return notice('Ouvre CAP en HTTPS ou sur localhost.');
+ if(broken)return notice('Recharge la page pour réessayer.');
+ if(!loader){
+  const key=$('jsKey').value.trim();
+  if(!/^[a-zA-Z0-9_-]{20,128}$/.test(key))return notice('Vérifie la clé Maps JavaScript API.');
+  loader=loadJS(key);loader.catch(()=>{broken=true;notice('Chargement impossible. Recharge la page.')});
+  $('jsKey').value='';$('jsKey').hidden=true
+ }
+ jsMode=true;useGoogle=false;syncProvider();$('jsSetup').open=false;
+ if(sceneArgs)panorama(...sceneArgs);sheet.close()
+};
+new ResizeObserver(()=>{if(pano&&jsMode&&!dyn.hidden){window.google.maps.event.trigger(pano,'resize');pathOverlay?.draw()}}).observe(dyn);
+
 let apiKey='',useGoogle=false,sceneArgs=null;
 const storageKey='epsivia.cap.embed.v1',street=$('street');
 const trusted=location.protocol==='https:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname);
@@ -1066,12 +1189,13 @@ txt('origin',trusted?'Site à autoriser dans Google Cloud — '+location.origin+
 try{if(trusted){apiKey=localStorage.getItem(storageKey)||'';useGoogle=!!apiKey&&localStorage.getItem(storageKey+'.mode')==='google';$('remember').checked=!!apiKey}}catch{}
 function notice(t){txt('feedback',t)}
 function syncProvider(){
- $('pm').setAttribute('aria-pressed',String(!useGoogle));$('google').setAttribute('aria-pressed',String(useGoogle));
+ $('pm').setAttribute('aria-pressed',String(!useGoogle&&!jsMode));$('google').setAttribute('aria-pressed',String(useGoogle));
  $('key').placeholder=apiKey?'Clé présente · saisir pour remplacer':'Clé Maps Embed API';
+ if(jsMode)return notice('Street View avec tracé · Essai actif');
  notice(useGoogle?'Google activé. Choisis une adresse ou un départ.':'Panoramax sans clé. Le lien Google apparaît après le choix d’un lieu.');
  if(sceneArgs)notice(useGoogle?'Aperçu Google du point choisi.':'Panoramax · Le lien Google ouvre le même point.');
 }
-function clearGoogle(){street.replaceChildren();street.hidden=true;$('change').hidden=true;$('stage').classList.remove('google')}
+function clearGoogle(){hideDynamic();street.replaceChildren();street.hidden=true;$('change').hidden=true;$('stage').classList.remove('google')}
 function getHeading(){
  const [p,points]=sceneArgs;
  const t=points.find(v=>p.distanceTo(v)>14)||points.at(-1);
@@ -1105,7 +1229,7 @@ function selectProvider(google){
  if(google&&(!apiKey||!trusted)){
  $('setup').open=true;notice(!trusted?'Ouvre le fichier via localhost ou HTTPS pour intégrer Google.':'Saisis ta clé sur cet appareil pour activer Google.');if(trusted)$('key').focus();return
  }
- useGoogle=google;try{if(trusted&&localStorage.getItem(storageKey))localStorage.setItem(storageKey+'.mode',google?'google':'pm')}catch{}
+ jsMode=false;useGoogle=google;try{if(trusted&&localStorage.getItem(storageKey))localStorage.setItem(storageKey+'.mode',google?'google':'pm')}catch{}
  syncProvider();if(sceneArgs){panorama(...sceneArgs);sheet.close()}
 }
 $('pm').onclick=$('change').onclick=()=>selectProvider(false);
@@ -1124,7 +1248,7 @@ $('forget').onclick=()=>{
  let ok=true;try{if(trusted){localStorage.removeItem(storageKey);localStorage.removeItem(storageKey+'.mode')}}catch{ok=false}
  selectProvider(false);notice(ok?'Clé supprimée.':'Stockage inaccessible. Efface les données du site si nécessaire.')
 };
-sheet.addEventListener('close',()=>{$('key').value=''});
+sheet.addEventListener('close',()=>{$('jsKey').value='';$('key').value=''});
 sheet.addEventListener('toggle',()=>{if(sheet.open)syncProvider()});
 syncProvider();
 let nav=null,accuracy=Infinity,fixTime=0;
@@ -1178,6 +1302,7 @@ function updateNav(){
  const n=nav;if(!n||!pos||n.done)return;
  $('redo').hidden=true;
  if(accuracy>30||Date.now()-fixTime>20000){
+ if(jsMode&&pathOverlay){pathOverlay.setMap(null);tag.hidden=true;n.lastTurn=-1}
  banner('GPS imprécis · Guidage en attente');msg('Position à vérifier · ± '+Math.round(accuracy)+' m');return
  }
  let best=Infinity,near=Infinity,along=0,iBest=0,foot;
@@ -1192,15 +1317,15 @@ function updateNav(){
   }
  }
  if(near>Math.max(18,accuracy*1.25)){
-  banner('Trajet à vérifier');msg('Écart au tracé · Vérifie ta position');$('redo').hidden=false;return
+  if(jsMode&&pathOverlay){pathOverlay.setMap(null);tag.hidden=true;n.lastTurn=-1}banner('Trajet à vérifier');msg('Écart au tracé · Vérifie ta position');$('redo').hidden=false;return
  }
  if(along<n.along-14){
-  banner('Tu t’éloignes du prochain virage');msg('Vérifie ton sens de marche');$('redo').hidden=false;return
+  if(jsMode&&pathOverlay){pathOverlay.setMap(null);tag.hidden=true;n.lastTurn=-1}banner('Tu t’éloignes du prochain virage');msg('Vérifie ton sens de marche');$('redo').hidden=false;return
  }
  n.lastFix=fixTime;n.along=Math.max(n.along,along);
  const left=n.total-n.along;
  if(left<=10&&pos.distanceTo(route.at(-1))<=12&&accuracy<=15){
-  n.done=true;banner('Fin du tracé');
+  n.done=true;if(jsMode&&pathOverlay){pathOverlay.setMap(null);tag.hidden=true}banner('Fin du tracé');
   msg(pos.distanceTo(end)<=15?'Arrivée à proximité':'Destination à '+formatM(pos.distanceTo(end))+' à vol d’oiseau');
   n.casing.setLatLngs([]);n.line.setLatLngs([]);return
  }
