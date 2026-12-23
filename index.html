@@ -1,4 +1,4 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CAP · Epsivia — V0.7</title>
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>CAP · Epsivia — V0.8</title>
 <style>/* required styles */
 
 .leaflet-pane,
@@ -727,10 +727,18 @@ dialog{max-height:85dvh;font-size:14px}
 #providers button[aria-pressed=true]{background:#123a38}
 #providers input{cursor:text}#remember{cursor:pointer!important}
 #sheet{width:396px;padding:18px}
-#app.home #demo{grid-template-rows:0 0 100%}
-.home #bar,.home #scene{visibility:hidden;pointer-events:none}
+#welcome{position:absolute;inset:calc(60px + env(safe-area-inset-top)) 0 10px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:10px 18px;gap:12px;overflow:auto}
+#welcome h2{margin:auto 0 0;font-size:clamp(20px,3.2vh,28px);letter-spacing:-.6px;color:#143d36}
+#welcome p{margin:0;max-width:330px;font-size:15px;line-height:1.42;color:#294c47}
+#welcome .row{justify-content:center;flex-wrap:wrap;margin-bottom:auto}
+#welcome button{font-size:14px;min-height:44px}
+#app.home #stage{background:linear-gradient(155deg,#f3f8f6,#d5e8e1)}
+#app.home #empty{display:none}
+#app.home #tools,#app.home #north{top:12px}
+#app.home #scene{background:#e2eee8}
+@media(max-height:550px){#welcome{gap:4px;padding:0 5px}#welcome h2{font-size:16px}#welcome p{font-size:12px}#welcome button{min-height:32px}}
 #app.home #plan{background:#f5f6f5}
-#app.home #tools,#app.home #north{top:calc(max(9px,env(safe-area-inset-top)) + 54px)}
+
 #app #tools #locate:not(.tracking){background:#065fce;color:white;font-size:16px;min-height:44px;padding:0 19px}
 #app.home #tools{left:2.5%}
 #app.home #north{right:2.5%}
@@ -752,14 +760,14 @@ dialog{max-height:85dvh;font-size:14px}
 </style>
 <body><div id="app" class="home">
 <main id="demo">
-<section id="scene"><div id="stage" hidden><div id="street" hidden></div><div id="dynamic" hidden></div><span id="traceStatus" hidden></span><button id="change" hidden>Panoramax</button><div id="empty"></div><canvas id="photo" hidden></canvas><a id="credit" target="_blank" rel="noopener" hidden></a><div id="instruction" hidden></div></div></section>
+<section id="scene"><div id="stage" hidden><div id="street" hidden></div><div id="dynamic" hidden></div><span id="traceStatus" hidden></span><button id="change" hidden>Panoramax</button><div id="empty"></div><div id="welcome"><h2 id="heading">Vue de rue</h2><p id="hint" role="status">Active le GPS ou indique ton départ pour afficher la rue ici.</p><div class="row"><button id="manual" class="dark">Saisir le départ</button><button id="manualMap">Sur la carte</button></div></div><canvas id="photo" hidden></canvas><a id="credit" target="_blank" rel="noopener" hidden></a><div id="instruction" hidden></div></div></section>
 <div id="bar" role="separator" aria-label="Redimensionner les vues" tabindex="0"></div>
 <section id="plan"><div id="tools"><button id="locate">◎ GPS</button><button id="finish" hidden>Arrêter</button><button id="trash" aria-label="Supprimer le trajet" title="Supprimer le trajet" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button><button id="redo" hidden>Recalculer</button></div><div id="real" hidden><div id="map"></div><div id="north">N<br>↑</div><div id="msg" role="status"></div></div></section>
 </main>
 <button id="menu" aria-label="Ouvrir les options de guidage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 17l6-6 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1"/></svg><span id="label">☰ Options</span></button>
 <form id="search"><input id="q" type="search" autocomplete="off" placeholder="Rechercher une adresse" aria-label="Rechercher une adresse" enterkeyhint="search"><button aria-label="Rechercher"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></button></form>
 <div id="results" hidden aria-live="polite"></div>
-<dialog id="sheet"><h3>Epsivia CAP · V0.7</h3>
+<dialog id="sheet"><h3>Epsivia CAP · V0.8</h3>
 <div id="control"><div id="providers">
 <b>Vue de rue</b>
 <div class="row"><button id="pm" aria-pressed="true">Panoramax</button><button id="google" aria-pressed="false">Street View intégré</button></div>
@@ -854,7 +862,7 @@ bar.ondblclick=()=>resize(50.6);bar.onkeydown=e=>{if(e.key.startsWith('Arrow'))r
 let map,group,start,end,watch=null,pos,point,stick,angle,request=0,last=0,follow=false,route=[],oriented=false,timer;
 function msg(t){txt('msg',t)}
 function stop(){
- resetNav();accuracy=Infinity;
+ clearArea();resetNav();accuracy=Infinity;
  if(watch!==null)navigator.geolocation.clearWatch(watch);
  watch=null;follow=false;gpsUI();$('gps').classList.remove('on');txt('gps','◎ GPS');
 }
@@ -884,7 +892,7 @@ $('orient').onclick=async()=>{
 };
 function dot(p,c,g){return L.circleMarker(p,{radius:7,weight:2,color:'white',fillColor:c,fillOpacity:1,interactive:false}).addTo(g)}
 function view(){
- if(sceneArgs){externalView();return}let p=pos||start;if(!p){$('sv').hidden=true;return}
+ if(sceneArgs){externalView();return}let p=accuracy<=30?pos:start;if(!p){$('sv').hidden=true;return}
  let t=route.find(v=>p.distanceTo(v)>14),head='';
  if(t&&!pos)head='&heading='+((Math.atan2((t.lng-p.lng)*Math.cos(p.lat*Math.PI/180),t.lat-p.lat)*180/Math.PI+360)%360);
  $('sv').hidden=false;$('sv').href='https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+p.lat+','+p.lng+head
@@ -894,15 +902,16 @@ function begin(p){if(watch===null||goal)$('trash').hidden=false;start=p;if(watch
 $('clear').onclick=reset;
 $('gps').onclick=()=>{
  if(watch!==null){stop();txt('note','Suivi arrêté.');if(point)point.remove();if(stick)stick.remove();pos=null;view();return}
- if(!navigator.geolocation||!isSecureContext){msg('GPS indisponible · Ouvre CAP en HTTPS');return txt('note','GPS indisponible. Essaie en HTTPS ou sur localhost.')}
+ if(!navigator.geolocation||!isSecureContext){welcome('GPS indisponible','Ouvre CAP en HTTPS ou indique ton départ.');msg('GPS indisponible · Ouvre CAP en HTTPS');return txt('note','GPS indisponible. Essaie en HTTPS ou sur localhost.')}
  follow=true;txt('note','Recherche GPS…');$('gps').classList.add('on');txt('gps','Arrêter GPS');
  watch=navigator.geolocation.watchPosition(r=>{
  if(watch===null)return;
  accuracy=r.coords.accuracy;fixTime=r.timestamp||Date.now();let first=!pos;pos=L.latLng(r.coords.latitude,r.coords.longitude);
+ if(accuracy>30)approximate(follow&&(first||!areaCircle));else clearArea();
  if(first)point=dot(pos,'#1465ff',map);else point.setLatLng(pos);if(accuracy>30)point.remove();else if(!map.hasLayer(point))point.addTo(map);
  if(follow&&accuracy<=30&&(first||!start||!map.getBounds().pad(-.34).contains(pos)))map.setView(pos,first||!start?17:map.getZoom(),{animate:false});
- if(!start&&accuracy<=30){begin(pos);}else if(!start)msg('GPS ± '+Math.round(accuracy)+' m · En attente');view();draw();updateNav();txt('note','GPS ± '+Math.round(r.coords.accuracy)+' m · Nord fixe'+(follow?'':' · Suivi visuel suspendu'))
- },e=>{stop();home(true);request++;group.clearLayers();start=end=null;route=[];empty('GPS indisponible. Relance le GPS ou touche le départ.');msg('GPS indisponible · Touche le départ');if(point)point.remove();if(stick)stick.remove();pos=null;view();txt('note',e.code===1?'GPS refusé. Autorise la localisation ou touche le départ.':'Position indisponible. Choisis le départ sur la carte.')},{enableHighAccuracy:true,timeout:18000,maximumAge:2000});gpsUI()
+ if(!start&&accuracy<=30){if(!follow)map.setView(pos,17);begin(pos);}view();draw();updateNav();txt('note','GPS ± '+Math.round(r.coords.accuracy)+' m · Nord fixe'+(follow?'':' · Suivi visuel suspendu'))
+ },e=>{stop();home(true);request++;group.clearLayers();start=end=null;route=[];empty('');welcome(e.code===1?'Localisation refusée':'Position indisponible',e.code===1?'Autorise la localisation dans ton navigateur ou choisis un départ.':'Réessaie le GPS ou choisis un départ.');msg('GPS indisponible · Touche le départ');if(point)point.remove();if(stick)stick.remove();pos=null;view();txt('note',e.code===1?'GPS refusé. Autorise la localisation ou touche le départ.':'Position indisponible. Choisis le départ sur la carte.')},{enableHighAccuracy:true,timeout:18000,maximumAge:2000});gpsUI()
 };
 async function choose(e){
  if(end)return;
@@ -927,13 +936,37 @@ async function choose(e){
  view();if(watch!==null&&pos)startNav(r,line,casing);else previewRoute(r)
  }catch{if(id===request){group.removeLayer(dest);end=null;msg('Calcul indisponible. Vérifie la connexion ou retouche l’arrivée.')}}finally{clearTimeout(timeout)}
 }
+let areaCircle=null,manualSearch=false;
+function clearArea(){areaCircle?.remove();areaCircle=null}
+function welcome(title,detail){
+ home(true);txt('heading',title);txt('hint',detail)
+}
+function approximate(center){
+ if(!pos||accuracy<=30)return;
+ if(!areaCircle)areaCircle=L.circle(pos,{radius:accuracy,weight:2,dashArray:'6 5',color:'#1965af',fillOpacity:.09,interactive:false}).addTo(map);
+ else areaCircle.setLatLng(pos).setRadius(accuracy);
+ if(center)map.fitBounds(areaCircle.getBounds(),{padding:[24,46],maxZoom:17,animate:false});
+ if(!start){
+  welcome('Précision GPS · ± '+(accuracy>=1000?(accuracy/1000).toLocaleString('fr-FR',{maximumFractionDigits:1})+' km':Math.round(accuracy)+' m'),'Le cercle bleu indique la zone estimée. Le GPS reste en recherche. Tu peux choisir ton départ manuellement.');
+  msg('Guidage en attente · précision requise ≤ 30 m')
+ }
+}
+function manualMode(){
+ if(watch!==null)oldGPS();
+ if(goal){map.setView(goal.p,16);if(!marker)marker=dot(goal.p,'#ee4038',group)}
+ msg('Touche le point de départ sur la carte');
+ welcome('Départ manuel','Zoome sur la carte puis touche ton point de départ.')
+}
+$('manualMap').onclick=manualMode;
+$('manual').onclick=()=>{manualMode();manualSearch=true;q.value='';q.focus()};
 function home(on){
+ $('welcome').hidden=!on;
  if($('app').classList.contains('home')===on)return;
  $('app').classList.toggle('home',on);
  if(map)map.invalidateSize({animate:false})
 }
 function switchTo(real){
- if(!real)home(false);else if($('real').hidden)home(true);
+ if(!real)home(false);else if($('real').hidden)welcome('Vue de rue','Active le GPS ou indique ton départ pour afficher la rue ici.');
  $('real').hidden=!real;$('stage').hidden=!real;txt('label',real?'☰ Options':'Aperçu · Démo');
  if(!real){stop();off();if(point)point.remove();pos=null;return}
  if(map){map.invalidateSize();return}
@@ -952,14 +985,14 @@ function switchTo(real){
  labelRules:[{dataLayer:'place',maxzoom:15,symbolizer:new P.CenteredTextSymbolizer({...labels,font:'600 14px sans-serif'})},{dataLayer:'transportation_name',minzoom:12,symbolizer:new P.LineLabelSymbolizer(labels)}]});
  layer.addTo(map);
  }).catch(()=>txt('note','Fond indisponible. Vérifie la connexion à tiles.openfreemap.org.'));
- map.on('click',e=>{if(!end){if(start){goal={p:e.latlng,name:'Arrivée'};calculate()}else begin(e.latlng)}}).on('zoomend',draw).on('dragstart',()=>follow=false)
+ map.on('click',e=>{if(!end){if(start){goal={p:e.latlng,name:'Arrivée'};calculate()}else{if(watch!==null)oldGPS();manualSearch=false;begin(e.latlng)}}}).on('zoomend',draw).on('dragstart',()=>follow=false)
 }
 let goal=null,marker,serial=0,searchId=0,picture=null,initial=0;
 const q=$('q'),results=$('results'),sheet=$('sheet'),canvas=$('photo');
-function hide(){results.hidden=true;$('search').classList.remove('open');searchId++;q.blur()}
+function hide(){manualSearch=false;results.hidden=true;$('search').classList.remove('open');searchId++;q.blur()}
 function show(){results.hidden=false;$('search').classList.add('open');results.replaceChildren()}
 function item(t,action){let b=document.createElement(action?'button':'p');b.textContent=t;if(action)b.onclick=action;results.append(b)}
-function options(){show();item('Saisis une adresse, puis valide avec la loupe.');item('◎ Utiliser ma position comme départ',()=>{hide();activateGPS()});item('Choisir sur la carte',()=>{hide();switchTo(true);if(!start&&!goal)empty('Touche le point de départ sur le plan')});item('Options et aide',()=>{hide();sheet.showModal()})}
+function options(){show();item(manualSearch?'Recherche ton adresse de départ.':'Saisis une adresse, puis valide avec la loupe.');item('◎ Utiliser ma position comme départ',()=>{hide();activateGPS()});item('Choisir sur la carte',()=>{hide();switchTo(true);if(!start)manualMode()});item('Options et aide',()=>{hide();sheet.showModal()})}
 q.onfocus=options;q.oninput=()=>{searchId++;show();if(q.value.trim().length<3)options();else item('Valide avec la loupe ou la touche Entrée.')};
 q.onkeydown=e=>{if(e.key==='Escape')hide()};
 document.addEventListener('pointerdown',e=>{if(!results.hidden&&!e.target.closest('#search,#results'))hide()});
@@ -982,16 +1015,16 @@ $('search').onsubmit=async e=>{
  }
  if(id!==searchId)return;show();
  if(!list.length)item(ok?'Aucun résultat. Précise la commune.':'Recherche indisponible. Vérifie ta connexion.');
- list.forEach(f=>item(f.name,()=>{show();item(f.name);item('Arriver ici',()=>assign(f,true));item('Partir d’ici',()=>assign(f,false));item('Retour aux résultats',()=>$('search').requestSubmit())}))
+ list.forEach(f=>item(f.name,()=>{if(manualSearch){assign(f,false);return}show();item(f.name);item('Arriver ici',()=>assign(f,true));item('Partir d’ici',()=>assign(f,false));item('Retour aux résultats',()=>$('search').requestSubmit())}))
 };
 function empty(t){clearGoogle();sceneArgs=null;serial++;picture=null;canvas.hidden=true;$('credit').hidden=true;$('empty').hidden=false;txt('empty',t);$('instruction').hidden=true}
 $('trash').onclick=e=>{e.stopPropagation();hide();wipe();msg(watch!==null?'Trajet supprimé · GPS actif':'Trajet supprimé · Choisis un départ')};
-function wipe(){if(!$('real').hidden)home(true);$('trash').hidden=true;goal=null;marker=null;empty('Choisis un départ ou recherche une adresse.');q.value='';reset()}
+function wipe(){manualSearch=false;if(!$('real').hidden)welcome('Vue de rue','Active le GPS ou indique ton départ pour afficher la rue ici.');$('trash').hidden=true;goal=null;marker=null;empty('Choisis un départ ou recherche une adresse.');q.value='';reset();if(watch!==null&&accuracy>30)approximate(false)}
 function assign(f,arrival){
- hide();switchTo(true);resetNav();if(!arrival&&watch!==null)oldGPS();request++;group.clearLayers();end=null;route=[];marker=null;
+ manualSearch=false;hide();switchTo(true);resetNav();if(!arrival&&watch!==null)oldGPS();request++;group.clearLayers();end=null;route=[];marker=null;
  q.value=f.name;$('trash').hidden=false;
  if(arrival){goal=f;start=watch!==null?(accuracy<=30?pos:null):start;if(start){if(watch===null)dot(start,'#1569f4',group);calculate()}
- else{marker=dot(f.p,'#ee4038',group);map.setView(f.p,16);msg('Départ sur la carte, par adresse ou GPS');panorama(f.p)}}
+ else{marker=dot(f.p,'#ee4038',group);map.setView(f.p,16);msg('Départ sur la carte, par adresse ou GPS');if(areaCircle)approximate(true);else panorama(f.p)}}
  else{start=null;map.setView(f.p,16);begin(f.p)}view()
 }
 function calculate(){home(false);$('trash').hidden=false;if(watch!==null&&pos&&accuracy<=30)start=pos;if(marker){group.removeLayer(marker);marker=null}if(goal&&start){empty('Préparation du trajet…');const id=serial;choose({latlng:goal.p}).then(()=>{if(serial===id&&!end)empty('Vérifie les points de départ et d’arrivée.')})}}
@@ -1000,10 +1033,11 @@ function previewRoute(r){
  let dir=m?.modifier||'',label=m?.type==='arrive'?'Arrivée':dir.includes('left')?'↰ À gauche':dir.includes('right')?'↱ À droite':'↑ Tout droit';
  panorama(route[0],route,a?label+' dans '+Math.round(a.distance)+' m':'Départ')
 }
-function activateGPS(){switchTo(true);if(watch===null){
+function activateGPS(){manualSearch=false;switchTo(true);if(watch===null){
+ empty('');welcome('Recherche GPS…','Autorise la localisation ou choisis un départ manuel.');
  if(start&&goal){resetNav();request++;start=end=null;route=[];group.clearLayers();marker=dot(goal.p,'#ee4038',group)}
  else if(start){group.clearLayers();start=null}
- msg('Recherche GPS…');oldGPS()}else if(pos&&accuracy<=30)map.setView(pos,17)}
+ msg('Recherche GPS…');oldGPS()}else if(pos&&accuracy<=30)map.setView(pos,17);else approximate(true)}
 const oldGPS=$('gps').onclick;
 $('gps').onclick=()=>{if(watch!==null){oldGPS();wipe();msg('Suivi arrêté')}else activateGPS()};
 $('menu').onclick=()=>sheet.showModal();$('close').onclick=()=>sheet.close();
